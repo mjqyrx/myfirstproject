@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build | Blueacorn eCommerce</title>
+    <style>
+        /* 全局样式重置 + 过渡动画 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+            transition: all 0.2s ease;
+        }
+
+        /* 页面背景 - 上下分色 */
+        body {
+            background: linear-gradient(to bottom, #4ab3f4 50%, #f0ede8 50%);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 白云装饰 */
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.9;
+            z-index: 1;
+        }
+        .cloud-1 { width: 120px; height: 60px; top: 18%; left: 22%; }
+        .cloud-1::before { content: ''; position: absolute; width: 80px; height: 70px; background: white; border-radius: 50%; top: -30px; left: 20px; }
+        .cloud-1::after { content: ''; position: absolute; width: 70px; height: 50px; background: white; border-radius: 50%; top: -10px; right: 10px; }
+        .cloud-2 { width: 60px; height: 30px; top: 12%; left: 45%; }
+        .cloud-2::before { content: ''; position: absolute; width: 40px; height: 35px; background: white; border-radius: 50%; top: -15px; left: 10px; }
+        .cloud-3 { width: 90px; height: 45px; top: 20%; right: 25%; }
+        .cloud-3::before { content: ''; position: absolute; width: 60px; height: 50px; background: white; border-radius: 50%; top: -20px; left: 15px; }
+        .cloud-3::after { content: ''; position: absolute; width: 50px; height: 40px; background: white; border-radius: 50%; top: -10px; right: 5px; }
+
+        /* 书签式侧边栏 */
+        .sidebar {
+            position: absolute;
+            top: 0;
+            left: 50px;
+            width: 200px;
+            height: 100vh;
+            background-color: #f8f5f0;
+            clip-path: polygon(0 0, 100% 0, 100% 95%, 50% 85%, 0 95%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 40px;
+        }
+
+        /* Logo区域 */
+        .logo {
+            text-align: center;
+            margin-bottom: 50px;
+            cursor: pointer;
+        }
+        .logo:hover { transform: scale(1.05); }
+        .logo a { text-decoration: none; color: inherit; }
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 10px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="%23007acc" d="M70,40 Q65,10 50,10 Q35,10 30,40 Q25,60 30,80 Q40,95 50,95 Q60,95 70,80 Q75,60 70,40 Z"/><path fill="%238b5a2b" d="M50,20 Q55,25 60,20 Q55,30 50,30 Q45,30 40,20 Q45,25 50,20 Z"/></svg>') no-repeat center;
+            background-size: contain;
+        }
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        .logo-text .blue { color: #8b5a2b; }
+        .logo-text .acorn { color: #007acc; }
+
+        /* 导航菜单 - 核心：当前页面高亮 */
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            text-align: center;
+            width: 100%;
+        }
+        .nav-item {
+            font-size: 18px;
+            text-decoration: none;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            padding: 5px 15px;
+            border-radius: 4px;
+        }
+        /* 菜单基础颜色 */
+        .nav-item.build { color: #8b5a2b; }
+        .nav-item.attract { color: #f2a900; }
+        .nav-item.optimize { color: #007acc; }
+        .nav-item.sub { font-size: 16px; color: #666; margin-top: 10px; }
+        /* 当前页面高亮样式 */
+        .nav-item.active {
+            background-color: rgba(0,0,0,0.08);
+            font-weight: bold;
+            border-left: 3px solid;
+        }
+        .nav-item.build.active { border-color: #8b5a2b; }
+        .nav-item.attract.active { border-color: #f2a900; }
+        .nav-item.optimize.active { border-color: #007acc; }
+        .nav-item.sub.active { border-color: #666; }
+        /* 菜单hover效果 */
+        .nav-item.build:hover { background-color: rgba(139, 90, 43, 0.1); color: #6d4528; transform: scale(1.08); }
+        .nav-item.attract:hover { background-color: rgba(242, 169, 0, 0.1); color: #c18c00; transform: scale(1.08); }
+        .nav-item.optimize:hover { background-color: rgba(0, 122, 204, 0.1); color: #005a99; transform: scale(1.08); }
+        .nav-item.sub:hover { background-color: rgba(102, 102, 102, 0.1); color: #444; transform: scale(1.08); }
+        /* 分隔线 */
+        .nav-divider {
+            width: 60px;
+            height: 1px;
+            background-color: #ccc;
+            margin: 15px auto;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding-left: 280px;
+        }
+
+        /* 页面标题 */
+        .page-title {
+            font-size: 28px;
+            color: white;
+            margin-bottom: 40px;
+            text-align: center;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        /* 页面副标题（不同页面不同） */
+        .page-subtitle {
+            font-size: 18px;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* 按钮组 - 页面切换按钮 */
+        .button-group {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            margin-bottom: 60px;
+        }
+        .page-btn {
+            padding: 10px 35px;
+            font-size: 18px;
+            border: 1px solid white;
+            background: transparent;
+            color: white;
+            position: relative;
+            background-color: rgba(255,255,255,0.1);
+            cursor: pointer;
+            border-radius: 2px;
+            text-decoration: none; /* 按钮式链接 */
+        }
+        .page-btn:not(.active):hover {
+            background-color: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.9);
+            transform: translateY(-2px);
+        }
+        .page-btn.active:hover {
+            background-color: #744920;
+            transform: scale(1.05);
+        }
+        .btn-line {
+            width: 20px;
+            height: 1px;
+            background-color: white;
+        }
+        .page-btn.active {
+            background-color: #8b5a2b;
+            border-color: #8b5a2b;
+            font-weight: 500;
+        }
+        .page-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid #8b5a2b;
+        }
+        .page-btn.active:hover::after {
+            border-top-color: #744920;
+        }
+
+        /* 内容区域 */
+        .content-area {
+            width: 70%;
+            height: 60%;
+            background-image: url('img/forest.png');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            cursor: pointer;
+        }
+        .content-area:hover {
+            transform: scale(1.02);
+            filter: brightness(1.05);
+        }
+
+        /* 页面切换过渡提示 */
+        .transition-note {
+            position: absolute;
+            bottom: 20px;
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 白云装饰 -->
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+
+    <!-- 书签式侧边栏（带超链接） -->
+    <aside class="sidebar">
+        <!-- Logo（链接到首页） -->
+        <div class="logo">
+            <a href="index.html">
+                <div class="logo-icon"></div>
+                <div class="logo-text">
+                    <span class="blue">blue</span><span class="acorn">acorn</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- 导航菜单（带超链接 + 当前页面高亮） -->
+        <nav class="nav-menu">
+            <a href="index.html" class="nav-item build active">Build</a>
+            <a href="attract.html" class="nav-item attract">Attract</a>
+            <a href="optimize.html" class="nav-item optimize">Optimize</a>
+            <div class="nav-divider"></div>
+            <a href="blogs.html" class="nav-item sub">Blogs</a>
+            <a href="clients.html" class="nav-item sub">Clients</a>
+            <a href="about.html" class="nav-item sub">About Us</a>
+        </nav>
+    </aside>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <!-- 页面标题 -->
+        <h1 class="page-title">We Drive eCommerce Growth for Retailers & Brands</h1>
+        <p class="page-subtitle">Build - Create high-converting eCommerce experiences</p>
+        
+        <!-- 页面切换按钮组（带超链接） -->
+        <div class="button-group">
+            <a href="attract.html" class="page-btn">Attract</a>
+            <div class="btn-line"></div>
+            <a href="index.html" class="page-btn active">Build</a>
+            <div class="btn-line"></div>
+            <a href="optimize.html" class="page-btn">Optimize</a>
+        </div>
+        
+        <!-- 内容区域（可链接到详情） -->
+        <div class="content-area" onclick="window.location.href='index.html'"></div>
+        
+        <!-- 过渡提示 -->
+        <div class="transition-note">Click on navigation or buttons to switch pages</div>
+    </main>
+</body>
+</html>
